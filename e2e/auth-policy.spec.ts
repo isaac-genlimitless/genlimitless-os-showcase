@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { decide, toHeaderMap, isLoopback, sameOrigin, type HeaderMap, type PolicyInput } from "../src/lib/auth/policy";
-const ext: HeaderMap = { host: "os.2-28-224-18.sslip.io", "x-forwarded-for": "203.0.113.9", accept: "text/html" };
+const ext: HeaderMap = { host: "os.example.com", "x-forwarded-for": "203.0.113.9", accept: "text/html" };
 function input(over: Partial<PolicyInput>): PolicyInput { return { path: "/", method: "GET", headers: ext, enrolled: true, enforce: true, breakGlass: false, sessionValid: false, ...over }; }
 test("nothing is enforced until enrolled and switched on", () => {
   expect(decide(input({ enrolled: false }))).toBe("allow");
@@ -19,20 +19,20 @@ test("loopback bypass needs a loopback Host and no X-Forwarded-For", () => {
   expect(isLoopback({ host: "127.0.0.1:3100" })).toBe(true);
   expect(isLoopback({ host: "localhost:3100" })).toBe(true);
   expect(isLoopback({ host: "127.0.0.1:3100", "x-forwarded-for": "203.0.113.9" })).toBe(false);
-  expect(isLoopback({ host: "os.2-28-224-18.sslip.io" })).toBe(false);
+  expect(isLoopback({ host: "os.example.com" })).toBe(false);
   expect(decide(input({ path: "/api/health", headers: { host: "127.0.0.1:3100" } }))).toBe("allow");
 });
 test("cross-site writes are refused even with a session", () => {
   const cross: HeaderMap = { ...ext, origin: "https://evil.example" };
-  const same: HeaderMap = { ...ext, origin: "https://os.2-28-224-18.sslip.io" };
+  const same: HeaderMap = { ...ext, origin: "https://os.example.com" };
   expect(sameOrigin(cross)).toBe(false);
   expect(sameOrigin(same)).toBe(true);
   expect(sameOrigin({ ...ext, "sec-fetch-site": "cross-site" })).toBe(false);
   expect(decide(input({ method: "POST", path: "/api/schools", sessionValid: true, headers: cross }))).toBe("forbidden");
   expect(decide(input({ method: "POST", path: "/api/schools", sessionValid: true, headers: same }))).toBe("allow");
 });
-const viaNginx: HeaderMap = { host: "os.2-28-224-18.sslip.io", "x-forwarded-for": "203.0.113.9" };
-const noXff: HeaderMap = { host: "os.2-28-224-18.sslip.io" };
+const viaNginx: HeaderMap = { host: "os.example.com", "x-forwarded-for": "203.0.113.9" };
+const noXff: HeaderMap = { host: "os.example.com" };
 const gatedPages = ["/security", "/security/", "/analytics", "/", "/Login", "/login/", "/_next/image", "/_next/data/x/security.json", "/favicon.icox"];
 const gatedApis = ["/api/auth/security", "/api/chat", "/api/chat/threads", "/api/analytics", "/api/analytics/jobs", "/api/uploads/a.png", "/api/files/1/raw", "/api/auth/setup", "/api/google/callback", "/api/email-drafts"];
 test("enforced: every non-public page redirects, with and without XFF", () => {
