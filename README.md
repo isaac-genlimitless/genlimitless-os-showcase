@@ -1,5 +1,7 @@
 # GenLimitless OS (showcase)
 
+[![CI](https://github.com/isaac-genlimitless/genlimitless-os-showcase/actions/workflows/ci.yml/badge.svg)](https://github.com/isaac-genlimitless/genlimitless-os-showcase/actions/workflows/ci.yml)
+
 A personal AI operating system: one Next.js app where a team of AI agents runs email, calendar,
 texts, files, meetings and research for individuals and SMBs. A Chief of Staff agent takes every request,
 delegates to specialist agents, checks their work and reports back. **Every significant send, delete or code
