@@ -10,7 +10,7 @@ change waits for the owner's approval.**
 > Partner), and the git history starts fresh. It shows the architecture and code, not a
 > ready-to-deploy product.
 
-<!-- Screenshots: add images to docs/screenshots/ and link them here. -->
+![The Team page: the Chief agent, the Full Stack Engineer it manages, and what needs the owner's approval](docs/screenshots/team.png)
 
 ## What's interesting in here
 
